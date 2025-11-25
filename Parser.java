@@ -9,10 +9,8 @@ public class Parser {
         this.tokens = tokens;
     }
 
-    // ========================
-    //   Métodos principales
-    // ========================
-
+    
+    //Funciones principales
     public void parse() {
         statement();
         consume(TipoToken.EOF, "Se esperaba fin de la instrucción");
@@ -46,9 +44,9 @@ public class Parser {
         );
     }
 
-    // ========================
-    //      GRAMÁTICA
-    // ========================
+    
+    //Gramática
+    
 
     // STATEMENT → EXPRESSION SEMICOLON_OPC
     private void statement() {

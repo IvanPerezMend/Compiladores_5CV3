@@ -1,3 +1,4 @@
+//solo define que es un token, asi que podria quedar intacto 
 public class Token {
 
     final TipoToken tipo;

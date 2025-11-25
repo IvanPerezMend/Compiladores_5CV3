@@ -9,6 +9,9 @@ public enum TipoToken {
     GREATER, GREATER_EQUAL,
     LESS, LESS_EQUAL,
 
+    //Requeridos por la gramatica 
+    NULL,STRING,ERROR,
+
     // Literales
     IDENTIFIER, NUMBER,
 

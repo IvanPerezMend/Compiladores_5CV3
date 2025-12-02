@@ -3,24 +3,21 @@ import java.util.List;
 
 public class Scanner {
 
-    private final String source;
-    private final List<Token> tokens = new ArrayList<>();
+    private final String source; //source--Texto que el usuario escribe 
+    private final List<Token> tokens = new ArrayList<>(); //se guardan los tokens en una lista
 
-    private int pos = 0;
+    private int pos = 0; //inicializa en la posicion 0
 
     public Scanner(String source) {
-        this.source = source;
+        this.source = source;    //Guarda la frase del usuario para analizarla despues
     }
 
     public List<Token> scan() throws Exception {
-        while (!isAtEnd()) {
-            char c = advance();
+        while (!isAtEnd()) {     ///Mientras no se llegue al final de la lista tomara el sig. caracter 
+            char c = advance();  //y compara que tipo de token es 
 
             switch (c) {
 
-                // ===========================
-                // Operadores de un carácter
-                // ===========================
                 case '+':
                     addToken(TipoToken.PLUS, "+");
                     break;
@@ -39,10 +36,7 @@ public class Scanner {
                 case '=':
                     addToken(TipoToken.EQUAL, "=");
                     break;
-
-                // ===========================
-                // Símbolos
-                // ===========================
+               
                 case '(':
                     addToken(TipoToken.LEFT_PAREN, "(");
                     break;
@@ -56,18 +50,14 @@ public class Scanner {
                     addToken(TipoToken.SEMICOLON, ";");
                     break;
 
-                // ===========================
-                // Ignorar espacios / tabs
-                // ===========================
                 case ' ':
                 case '\t':
                 case '\r':
                 case '\n':
                     break;
 
-                // ===========================
-                // Strings
-                // ===========================
+                
+                // para texto en comillas 
                 case '"':
                     scanString();
                     break;
@@ -88,40 +78,37 @@ public class Scanner {
             }
         }
 
-        // Token final
+        // se agrega simbolo de $ de terminacion de cadena 
         tokens.add(new Token(TipoToken.EOF, "$"));
         return tokens;
     }
 
-    // =============================================================
-    // Helpers
-    // =============================================================
-
+    
     private boolean isAtEnd() {
         return pos >= source.length();
     }
 
-    private char advance() {
+    private char advance() {     ///avanza y devuelve el siguiente caracter 
         return source.charAt(pos++);
     }
 
-    private char peek() {
-        if (isAtEnd()) return '\0';
-        return source.charAt(pos);
+    private char peek() {  ////mira el siguiente caracter sin avanzar
+        if (isAtEnd()) return '\0';    ///representa el caracter nulo
+        return source.charAt(pos); ///charAt----devuelve un caracter de un indice especifico 
     }
 
-    private void addToken(TipoToken tipo, String lexema) {
+    private void addToken(TipoToken tipo, String lexema) { ///crea un nuevo token y lo pone en la lista 
         tokens.add(new Token(tipo, lexema));
     }
 
-    // =============================================================
-    // Reconocer STRINGS
-    // =============================================================
+    
+    // Reconocer strings y genera un token de tipo string 
+    
     private void scanString() throws Exception {
-        StringBuilder sb = new StringBuilder();
-
+        StringBuilder sb = new StringBuilder(); /// StringBuilder--- se encarga del manejo de cadenas de caracteres 
+                                                ///lo modifica y lo guarda en memoria es decir es mutable 
         while (!isAtEnd() && peek() != '"') {
-            sb.append(advance());
+            sb.append(advance());    ////append----agrega los datos de tipo StringBuilder
         }
 
         if (isAtEnd()) {
@@ -133,9 +120,9 @@ public class Scanner {
         addToken(TipoToken.STRING, sb.toString());
     }
 
-    // =============================================================
+   
     // Reconocer NÚMEROS
-    // =============================================================
+    
     private void scanNumber(char first) {
         StringBuilder sb = new StringBuilder();
         sb.append(first);
@@ -147,9 +134,9 @@ public class Scanner {
         addToken(TipoToken.NUMBER, sb.toString());
     }
 
-    // =============================================================
+    
     // Reconocer IDENTIFICADORES y palabra reservada NULL
-    // =============================================================
+    
     private void scanIdentifier(char first) {
         StringBuilder sb = new StringBuilder();
         sb.append(first);
@@ -168,9 +155,7 @@ public class Scanner {
         }
     }
 
-    // =============================================================
     // Verificadores
-    // =============================================================
     private boolean isDigit(char c) {
         return c >= '0' && c <= '9';
     }

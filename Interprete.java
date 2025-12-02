@@ -1,6 +1,3 @@
-
-///           EJECUTABLE      (REPL)
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -10,44 +7,51 @@ public class Interprete {
 
     static boolean existenErrores = false;
 
+    // Parser con estado (solo uno durante toda la ejecución del REPL)
+    static Parser parserGlobal = null;
+
     public static void main(String[] args) throws IOException {
         InputStreamReader input = new InputStreamReader(System.in);
         BufferedReader reader = new BufferedReader(input);
 
-        for(;;){
+        for (;;) {
             System.out.print(">>> ");
             String linea = reader.readLine();
-            if(linea == null) break; // Presionar Ctrl + D
+            if (linea == null) break; // Ctrl + D
             ejecutar(linea);
             existenErrores = false;
         }
     }
 
     private static void ejecutar(String source) {
-        try{
+        try {
             Scanner scanner = new Scanner(source);
             List<Token> tokens = scanner.scan();
 
-            for(Token token : tokens){
-                System.out.println(token);
+            // Si aún no existe el parser, lo creamos
+            if (parserGlobal == null) {
+                parserGlobal = new Parser(tokens); 
+            } else {
+                // Si ya existe, solo actualizamos los tokens
+                parserGlobal.resetTokens(tokens);
             }
-        }
-        catch (Exception ex){
-            ex.printStackTrace();
-        }
 
+            Object result = parserGlobal.parse();
+
+            if (result != null) {
+                System.out.println(result);
+            }
+
+        } catch (Exception ex) {
+            System.err.println("Error: " + ex.getMessage());
+        }
     }
 
-    /*
-    El método error se puede usar desde las distintas clases
-    para reportar los errores:
-    Interprete.error(....);
-     */
-    static void error(int linea, String mensaje){
+    static void error(int linea, String mensaje) {
         reportar(linea, "", mensaje);
     }
 
-    private static void reportar(int linea, String posicion, String mensaje){
+    private static void reportar(int linea, String posicion, String mensaje) {
         System.err.println(
                 "[linea " + linea + "] Error " + posicion + ": " + mensaje
         );
